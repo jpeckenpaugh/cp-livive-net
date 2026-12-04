@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { db } from '../db.js';
-import { requireAuth } from '../auth.js';
-import { requireRole } from '../middleware.js';
+import { requireAuth, validateUserFields, createUser } from '../auth.js';
+import { csrfProtection, requireRole } from '../middleware.js';
 import { httpError } from '../helpers.js';
 
 const router = Router();
@@ -19,6 +19,17 @@ router.get('/', requireAuth, requireRole('admin'), (req, res) => {
     rows = db.prepare('SELECT id, name, email, role FROM users ORDER BY id').all();
   }
   res.json({ users: rows });
+});
+
+router.post('/', requireAuth, csrfProtection, requireRole('admin'), (req, res) => {
+  const b = req.body || {};
+  const role = b.role;
+  if (role !== 'technician' && role !== 'customer') {
+    throw httpError(400, 'invalid_role', 'role must be one of: technician, customer');
+  }
+  const fields = validateUserFields(b);
+  const user = createUser({ ...fields, role });
+  res.status(201).json({ user });
 });
 
 export default router;

@@ -67,12 +67,14 @@ nginx (cp-livive-nginx, :80/:443)
 Externally all routes live under `/api/...`; the backend itself sees `/...` (nginx strips `/api/`).
 
 Auth:
+- `POST /auth/signup` `{name,email,password}` → `201 {user:{id,role,name,email}}` + `Set-Cookie: sid=...` (role = `admin` if this is the very first user, else `customer`; `409 {error:{code:"email_taken",message}}` if email exists; password must be ≥ 6 chars)
 - `POST /auth/login` `{email,password}` → `200 {user:{id,role,name,email}}` + `Set-Cookie: sid=...`; `401 {error:{code:"invalid_credentials",message}}`
 - `POST /auth/logout` → `204`
 - `GET /auth/me` → `200 {user:{...}}` | `401`
 
 Users (admin only):
 - `GET /users?role=technician|customer` → `{users:[{id,name,email,role}]}`
+- `POST /users` (admin) `{name,email,password,role}` where `role ∈ {technician,customer}` → `201 {user:{id,role,name,email}}` (no session created; `400 {error:{code:"invalid_role",message}}` for `admin`/other roles)
 
 Jobs:
 - `GET /jobs` (role-scoped) → `{jobs:[{id,title,status,address,customer_id,customer_name,technician_id,technician_name,created_at}]}`

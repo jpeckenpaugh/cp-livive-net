@@ -5,6 +5,8 @@ import {
   createSession,
   deleteSession,
   verifyPassword,
+  validateUserFields,
+  createUser,
   COOKIE_NAME,
   SESSION_TTL_MS,
 } from '../auth.js';
@@ -21,6 +23,22 @@ const COOKIE_OPTIONS = {
   maxAge: SESSION_TTL_MS,
 };
 
+// Create a session and attach its opaque token as the `sid` cookie.
+function issueSession(res, userId) {
+  const session = createSession(userId);
+  res.cookie(COOKIE_NAME, session.token, COOKIE_OPTIONS);
+}
+
+router.post('/signup', (req, res) => {
+  const b = req.body || {};
+  const fields = validateUserFields(b);
+  const { count } = db.prepare('SELECT COUNT(*) AS count FROM users').get();
+  const role = count === 0 ? 'admin' : 'customer';
+  const user = createUser({ ...fields, role });
+  issueSession(res, user.id);
+  res.status(201).json({ user });
+});
+
 router.post('/login', (req, res) => {
   const b = req.body || {};
   const email = typeof b.email === 'string' ? b.email.trim().toLowerCase() : '';
@@ -32,8 +50,7 @@ router.post('/login', (req, res) => {
   if (!user || !verifyPassword(password, user.password_hash)) {
     throw httpError(401, 'invalid_credentials', 'Invalid email or password');
   }
-  const session = createSession(user.id);
-  res.cookie(COOKIE_NAME, session.token, COOKIE_OPTIONS);
+  issueSession(res, user.id);
   res.json({ user: toPublicUser(user) });
 });
 

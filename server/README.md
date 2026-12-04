@@ -66,12 +66,14 @@ and runs `node src/index.js`.
 ## API endpoints
 
 ### Auth
+- `POST /auth/signup` `{name,email,password}` → `201 {user:{id,role,name,email}}` + `Set-Cookie` (first user becomes `admin`, later ones `customer`)
 - `POST /auth/login` `{email,password}` → `200 {user:{id,role,name,email}}` + `Set-Cookie`
 - `POST /auth/logout` → `204`
 - `GET /auth/me` → `200 {user:{...}}`
 
 ### Users (admin)
 - `GET /users?role=technician|customer` → `{users:[{id,name,email,role}]}`
+- `POST /users` (admin) `{name,email,password,role}` (`role ∈ technician|customer`) → `201 {user}`
 
 ### Jobs
 - `GET /jobs` (role-scoped) → `{jobs:[...]}`
