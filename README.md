@@ -16,8 +16,12 @@ cp-livive-net/
 │   └── PLANNING.md     # frozen API contract, decisions log, delivery log (source of truth)
 ├── server/             # backend API — Express + better-sqlite3 (WP1)
 │   └── README.md       # env vars, endpoints, how to run
-└── web/                # frontend SPA — React + Vite + TypeScript (WP2)
-    └── README.md       # dev/build commands and structure
+├── web/                # frontend SPA — React + Vite + TypeScript (WP2)
+│   └── README.md       # dev/build commands and structure
+├── scripts/            # CI build-report tooling (screenshots + report)
+│   └── README.md       # harness/report usage + Pages URL
+└── .github/workflows/  # CI & build-report pipeline
+    └── ci.yml
 ```
 
 Deployment/infra lives in a **separate repo** at `~/app` (docker-compose, nginx config,
@@ -30,6 +34,24 @@ Deployment/infra lives in a **separate repo** at `~/app` (docker-compose, nginx 
    accounts (§7), and a decisions + delivery log (§9). **Read this before changing any
    API surface.**
 3. **`server/README.md`** — backend run/build/env details.
+
+## CI & build report
+
+Every push to `main` (and every PR) runs `.github/workflows/ci.yml`: it runs the
+pytest suite, captures Playwright screenshots of the key views, and publishes a
+build report (Markdown + HTML + PDF) to GitHub Pages at:
+
+```
+https://lok.livive.net/cp-livive-net/latest/
+```
+
+A "Build report" link on the admin dashboard opens this URL. The URL is configurable
+at build time via `VITE_REPORT_URL` (see `web/.env.example`).
+
+> **One-time setup (repo owner):** the workflow commits to the `gh-pages` branch,
+> but GitHub Pages itself must be enabled once in repo **Settings → Pages →
+> Source = "Deploy from a branch" → branch `gh-pages` / `(root)`**. See
+> `scripts/README.md` for details.
 
 ## Quickstart (local dev)
 

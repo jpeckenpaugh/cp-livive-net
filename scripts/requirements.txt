@@ -1,0 +1,7 @@
+# Python dependencies for the CI build-report tooling (scripts/).
+
+# Screenshot harness + PDF rendering.
+playwright
+
+# Markdown -> HTML conversion for the build report.
+markdown

@@ -3,3 +3,9 @@
 .pytest_cache/
 __pycache__/
 *.pyc
+
+# CI build artifacts (screenshots, report, PDF) — generated, never committed
+artifacts/
+
+# Python venv for CI/report scripts (if created under scripts/)
+scripts/.venv/

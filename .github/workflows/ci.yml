@@ -1,0 +1,102 @@
+name: CI & build report
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write # required by peaceiris/actions-gh-pages to push to gh-pages
+
+jobs:
+  build-and-report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install server dependencies
+        working-directory: server
+        run: npm ci
+
+      - name: Install Python dependencies
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install --upgrade pip
+          .venv/bin/pip install -r tests/requirements.txt -r scripts/requirements.txt
+          .venv/bin/playwright install --with-deps chromium
+
+      - name: Run test suite
+        run: |
+          mkdir -p artifacts
+          .venv/bin/pytest -v tests --junitxml=artifacts/junit.xml
+
+      - name: Start seeded backend
+        run: |
+          cd server
+          DB_DIR=$(mktemp -d)
+          SEED_DEMO=1 DB_PATH="$DB_DIR/app.db" PORT=3000 node src/index.js > /tmp/backend.log 2>&1 &
+          echo $! > /tmp/backend.pid
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3000/health > /dev/null; then
+              echo "backend healthy"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "backend failed to become healthy" >&2
+          cat /tmp/backend.log >&2
+          exit 1
+
+      - name: Build and serve frontend
+        run: |
+          cd web
+          npm ci
+          npm run build
+          npm run preview -- --port 4173 > /tmp/preview.log 2>&1 &
+          echo $! > /tmp/preview.pid
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:4173/ > /dev/null; then
+              echo "frontend serving"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "frontend failed to serve" >&2
+          cat /tmp/preview.log >&2
+          exit 1
+
+      - name: Capture screenshots
+        env:
+          APP_URL: http://127.0.0.1:4173
+        run: .venv/bin/python scripts/screenshots.py
+
+      - name: Generate report
+        run: .venv/bin/python scripts/report.py
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-report
+          path: artifacts/
+
+      - name: Publish to GitHub Pages
+        # Fork PRs get a read-only GITHUB_TOKEN, so skip the gh-pages push there.
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: artifacts
+          destination_dir: latest
+          keep_files: true
