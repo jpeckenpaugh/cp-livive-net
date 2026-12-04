@@ -133,3 +133,24 @@ Seed also creates 3 jobs (one per customer) with shared + internal messages, quo
 - **WP1 Backend** → `~/cp-livive-net/server` (Dockerfile + migrations + seed)
 - **WP2 Frontend** → `~/cp-livive-net/web` (Vite + TS SPA)
 - **WP3 Infra** → `~/app` (compose service, nginx proxy, build.sh, backup)
+
+## 9. Delivery log (2026-12-04)
+
+Deployed live at https://cp.livive.net — all three roles verified end-to-end.
+
+Integration notes & deviations (resolved at integration):
+- **Money units (cents):** backend stores `unit_price`/`total_cents` as integer cents.
+  Frontend editor works in dollars and converts to/from cents at the API boundary.
+- **Healthcheck:** uses `127.0.0.1` (not `localhost`) — the app binds IPv4 only, and
+  busybox `wget` resolves `localhost` to `::1`.
+- **build.sh:** clears `www/` in place (never `rm -rf` the dir) — nginx bind-mounts it.
+- **Tooling:** upgraded Docker Compose plugin (v5.8.1) and buildx (v0.39.1) on the host.
+- **Seed quote statuses:** `approved`/`sent`/`draft` (maps to §7's "approved/pending/sent";
+  §5 enum has no `pending`).
+
+Demo accounts (also one-click buttons on the login screen):
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@cp.livive.net | admin123 |
+| Technician | tech1@cp.livive.net, tech2@cp.livive.net | tech123 |
+| Customer | client1@cp.livive.net, client2@cp.livive.net, client3@cp.livive.net | client123 |
