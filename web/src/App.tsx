@@ -73,7 +73,7 @@ export default function App() {
             }
           />
           <Route
-            path="/tech"
+            path="/technician"
             element={
               <RequireRole role="technician">
                 <TechDashboard />
@@ -81,7 +81,7 @@ export default function App() {
             }
           />
           <Route
-            path="/tech/jobs/:id"
+            path="/technician/jobs/:id"
             element={
               <RequireRole role="technician">
                 <JobDetailPage />
