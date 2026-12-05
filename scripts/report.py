@@ -4,13 +4,15 @@
 Reads:
   * the pytest JUnit XML (artifacts/junit.xml, written by ``pytest --junitxml``),
   * the screenshots in ``artifacts/screenshots/*.png`` (from scripts/screenshots.py),
+  * the plain-text DOM snapshots in ``artifacts/text/*.txt`` (report.md only),
   * build metadata from ``GITHUB_*`` env vars (plus timestamp and node/python
     versions captured live).
 
 Produces, in ``artifacts/``:
   * ``report.md``   — Markdown report (title/timestamp, build table, test
-                      results, embedded screenshots).
-  * ``index.html``  — the same report as standalone, print-friendly HTML.
+                      results, embedded screenshots, text snapshots).
+  * ``index.html``  — the same report as standalone, print-friendly HTML
+                      (screenshots only, no text-snapshot appendix).
   * ``report.pdf``  — ``index.html`` rendered to PDF via Playwright Chromium.
 
 Usage:
@@ -32,6 +34,7 @@ except ImportError:  # pragma: no cover
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ARTIFACTS = REPO_ROOT / "artifacts"
 SCREENSHOTS_DIR = ARTIFACTS / "screenshots"
+TEXT_DIR = ARTIFACTS / "text"
 JUNIT_XML = ARTIFACTS / "junit.xml"
 PAGES_BASE = "https://lok.livive.net/cp-livive-net/latest/"
 
@@ -93,12 +96,23 @@ def list_screenshots() -> list[Path]:
     return sorted(SCREENSHOTS_DIR.glob("*.png"))
 
 
+def list_text_snapshots() -> list[Path]:
+    if not TEXT_DIR.is_dir():
+        return []
+    return sorted(TEXT_DIR.glob("*.txt"))
+
+
 def label_for(filename: str) -> str:
     stem = Path(filename).stem
     return stem.replace("-", " ").replace("_", " ")
 
 
-def build_markdown(totals: dict, cases: list, screenshots: list[Path]) -> str:
+def build_markdown(
+    totals: dict,
+    cases: list,
+    screenshots: list[Path],
+    text_snapshots: list[Path] | None = None,
+) -> str:
     lines: list[str] = []
     lines.append("# cp.livive.net — Build report")
     lines.append("")
@@ -159,6 +173,23 @@ def build_markdown(totals: dict, cases: list, screenshots: list[Path]) -> str:
     else:
         lines.append("_No screenshots captured._")
         lines.append("")
+
+    # These snapshots make report.md useful without rendering the PNGs. They
+    # are intentionally omitted from the HTML/PDF report, which shows the
+    # screenshots instead.
+    if text_snapshots:
+        lines.append("## Text snapshots")
+        lines.append("")
+        lines.append("_Plain-text DOM extraction, one snapshot per captured view._")
+        lines.append("")
+        for snapshot in text_snapshots:
+            lines.append(f"### {label_for(snapshot.name)}")
+            lines.append("")
+            content = snapshot.read_text(encoding="utf-8").rstrip()
+            lines.append("~~~text")
+            lines.append(content)
+            lines.append("~~~")
+            lines.append("")
 
     lines.append("---")
     lines.append("")
@@ -260,10 +291,12 @@ def main() -> int:
         print(f"[warn] {JUNIT_XML} not found — reporting no test results", file=sys.stderr)
 
     screenshots = list_screenshots()
+    text_snapshots = list_text_snapshots()
     markdown_text = build_markdown(totals, cases, screenshots)
+    markdown_with_text = build_markdown(totals, cases, screenshots, text_snapshots)
 
     report_md = ARTIFACTS / "report.md"
-    report_md.write_text(markdown_text, encoding="utf-8")
+    report_md.write_text(markdown_with_text, encoding="utf-8")
     print(f"wrote {report_md}")
 
     index_html = ARTIFACTS / "index.html"

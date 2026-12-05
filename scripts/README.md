@@ -7,10 +7,12 @@ These scripts produce the screenshots + build report that the CI workflow
 
 - `screenshots.py` — Playwright (Chromium) harness. Logs in as the demo accounts
   (see `docs/PLANNING.md` §7) and captures the key views into
-  `artifacts/screenshots/*.png`. Reads `APP_URL` (default `http://127.0.0.1:4173`).
+  `artifacts/screenshots/*.png`. Also writes plain-text DOM snapshots to
+  `artifacts/text/*.txt`. Reads `APP_URL` (default `http://127.0.0.1:4173`).
 - `report.py` — reads `artifacts/junit.xml` (pytest `--junitxml`), the screenshots,
-  and `GITHUB_*` build env vars, then writes `artifacts/report.md`,
-  `artifacts/index.html`, and `artifacts/report.pdf`.
+  the text snapshots, and `GITHUB_*` build env vars, then writes
+  `artifacts/report.md`, `artifacts/index.html`, and `artifacts/report.pdf`.
+  The text snapshots are included in `report.md` only; HTML/PDF use screenshots.
 - `requirements.txt` — Python deps for these scripts (`playwright`, `markdown`).
 
 ## Stable report URL

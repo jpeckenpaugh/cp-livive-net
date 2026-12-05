@@ -10,6 +10,9 @@ view logs in via the login form first (email + password, then wait for the role
 redirect). If a selector is never found the run still emits a screenshot and logs
 a warning — a missing selector is not fatal.
 
+A plain-text DOM snapshot for each view is written to ``artifacts/text/*.txt``
+for the Markdown build report (which has no visual screenshots).
+
 Usage:
     APP_URL=http://127.0.0.1:4173 python scripts/screenshots.py
 """
@@ -25,6 +28,7 @@ from playwright.sync_api import TimeoutError as PWTimeout, sync_playwright
 REPO_ROOT = Path(__file__).resolve().parent.parent
 APP_URL = os.environ.get("APP_URL", "http://127.0.0.1:4173").rstrip("/")
 OUT_DIR = REPO_ROOT / "artifacts" / "screenshots"
+TEXT_DIR = REPO_ROOT / "artifacts" / "text"
 
 # (filename, role, path, wait_selector, email, password)
 # role/email/password are None for the unauthenticated login view.
@@ -159,12 +163,38 @@ def capture(page, filename: str, path: str, selector: str | None) -> None:
     page.screenshot(path=str(OUT_DIR / filename), full_page=True)
 
 
+def save_text_snapshot(page, filename: str) -> Path:
+    """Write the rendered DOM text for this view as plain text.
+
+    ``innerText`` respects layout/visibility and gives us readable line breaks
+    without dragging in hidden elements, scripts, or styles.
+    """
+    rendered = page.evaluate(
+        """() => {
+            const normalize = (value) => value
+                .replace(/\\u00a0/g, ' ')
+                .replace(/[ \\t]+\\n/g, '\\n')
+                .replace(/\\n{3,}/g, '\\n\\n')
+                .trim();
+            const text = document.body ? normalize(document.body.innerText) : '';
+            return { title: document.title || '', path: location.pathname, text };
+        }"""
+    )
+    stem = Path(filename).stem
+    out_path = TEXT_DIR / f"{stem}.txt"
+    header = f"{rendered['title']}\n{rendered['path']}\n\n".lstrip()
+    out_path.write_text(f"{header}{rendered['text']}\n", encoding="utf-8")
+    return out_path
+
+
 def main() -> int:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    TEXT_DIR.mkdir(parents=True, exist_ok=True)
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         produced = 0
+        texts = 0
         for filename, role, path, selector, email, password in VIEWS:
             context = browser.new_context(
                 viewport={"width": 1440, "height": 900},
@@ -185,6 +215,12 @@ def main() -> int:
                 capture(page, filename, path, selector)
                 produced += 1
                 log(f"captured {filename}")
+                try:
+                    text_path = save_text_snapshot(page, filename)
+                    texts += 1
+                    log(f"wrote text snapshot {text_path.name}")
+                except Exception as exc:  # noqa: BLE001
+                    warn(f"failed to write text snapshot for {filename}: {exc}")
             except PWTimeout as exc:
                 warn(f"timeout capturing {filename}: {exc}")
             except Exception as exc:  # noqa: BLE001
@@ -195,6 +231,7 @@ def main() -> int:
         browser.close()
 
     log(f"Done: {produced}/{len(VIEWS)} screenshots written to {OUT_DIR}")
+    log(f"Done: {texts}/{len(VIEWS)} text snapshots written to {TEXT_DIR}")
     return 0
 
 
