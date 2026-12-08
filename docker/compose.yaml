@@ -1,0 +1,18 @@
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      DB_PATH: /data/app.db
+      SEED_DEMO: "1"
+    volumes:
+      - cp_data:/data
+    restart: unless-stopped
+
+volumes:
+  cp_data:

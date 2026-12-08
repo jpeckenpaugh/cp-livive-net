@@ -1,0 +1,7 @@
+[server]
+port = 3000
+db_path = "/data/app.db"
+seed_demo = false
+
+[web]
+api_base = "/api"
