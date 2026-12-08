@@ -1,34 +1,34 @@
 # cp.livive.net — Build report
 
-**Generated:** 2026-12-05T08:56:40Z
+**Generated:** 2026-12-08T14:57:35Z
 
 ## Build
 
 | Key | Value |
 |---|---|
-| Commit SHA | `5e29617838f21e3878315b49e0184b57cf7e78d9` |
+| Commit SHA | `006a64e0c750db8502d02f9dc7ef1d23ad7ee6dd` |
 | Branch / ref | `refs/heads/main` |
-| Run ID | `47501580793` |
-| Run number | `2` |
+| Run ID | `48087428494` |
+| Run number | `3` |
 | Actor | `jpeckenpaugh` |
 | Node version | `v22.23.5` |
 | Python version | `3.12.16` |
-| Timestamp | `2026-12-05T08:56:40Z` |
+| Timestamp | `2026-12-08T14:57:35Z` |
 
 ## Test results
 
-**8 passed, 0 failed, 0 errored, 0 skipped (8 total) in 0.96s**
+**8 passed, 0 failed, 0 errored, 0 skipped (8 total) in 1.15s**
 
 | Status | Test | Duration (s) |
 |---|---|---|
-| passed | `tests.test_lifecycle::test_full_lifecycle` | 0.491 |
-| passed | `tests.test_security::test_bad_login_401` | 0.059 |
-| passed | `tests.test_security::test_duplicate_email_signup_409` | 0.055 |
-| passed | `tests.test_security::test_post_users_by_customer_403` | 0.201 |
-| passed | `tests.test_security::test_post_users_role_admin_400` | 0.003 |
-| passed | `tests.test_security::test_internal_message_by_customer_403` | 0.001 |
-| passed | `tests.test_security::test_non_get_without_csrf_403` | 0.005 |
-| passed | `tests.test_security::test_technician_sees_only_assigned_jobs` | 0.112 |
+| passed | `tests.test_lifecycle::test_full_lifecycle` | 0.547 |
+| passed | `tests.test_security::test_bad_login_401` | 0.074 |
+| passed | `tests.test_security::test_duplicate_email_signup_409` | 0.069 |
+| passed | `tests.test_security::test_post_users_by_customer_403` | 0.260 |
+| passed | `tests.test_security::test_post_users_role_admin_400` | 0.004 |
+| passed | `tests.test_security::test_internal_message_by_customer_403` | 0.002 |
+| passed | `tests.test_security::test_non_get_without_csrf_403` | 0.007 |
+| passed | `tests.test_security::test_technician_sees_only_assigned_jobs` | 0.143 |
 
 ## Screenshots
 
@@ -96,17 +96,17 @@ Stair Runner Installation
 789 Pine Road, Springfield
 Pending
 Client Three · Tech One
-Dec 5, 2026, 08:56 AM
+Dec 8, 2026, 02:57 PM
 Bedroom Carpet Replacement
 456 Oak Avenue, Springfield
 Scheduled
 Client Two · Tech Two
-Dec 5, 2026, 08:56 AM
+Dec 8, 2026, 02:57 PM
 Living Room & Hallway Carpet Install
 123 Maple Street, Springfield
 In Progress
 Client One · Tech One
-Dec 5, 2026, 08:56 AM
+Dec 8, 2026, 02:57 PM
 ~~~
 
 ### admin job detail
@@ -133,7 +133,7 @@ Client One (client1@cp.livive.net)
 TECHNICIAN
 Tech One (tech1@cp.livive.net)
 CREATED
-Dec 5, 2026, 08:56 AM
+Dec 8, 2026, 02:57 PM
 STATUS
 pending
 scheduled
@@ -147,23 +147,23 @@ Save
 Messages
 Refresh
 Client One
-Dec 5, 2026, 08:56 AM
+Dec 8, 2026, 02:57 PM
 
 Hi! What time will the installer arrive on Monday?
 
 Admin Owner
-Dec 5, 2026, 08:56 AM
+Dec 8, 2026, 02:57 PM
 
 Tech One will arrive between 9 and 10am on Monday.
 
 Admin Owner
 Internal
-Dec 5, 2026, 08:56 AM
+Dec 8, 2026, 02:57 PM
 
 Subfloor is uneven near the hallway — bring extra padding.
 
 Tech One
-Dec 5, 2026, 08:56 AM
+Dec 8, 2026, 02:57 PM
 
 On my way, ETA about 15 minutes.
 
@@ -205,7 +205,7 @@ Living Room & Hallway Carpet Install
 123 Maple Street, Springfield
 In Progress
 Client One · Tech One
-Dec 5, 2026, 08:56 AM
+Dec 8, 2026, 02:57 PM
 ~~~
 
 ### customer quote
@@ -231,21 +231,21 @@ Client One (client1@cp.livive.net)
 TECHNICIAN
 Tech One (tech1@cp.livive.net)
 CREATED
-Dec 5, 2026, 08:56 AM
+Dec 8, 2026, 02:57 PM
 Messages
 Refresh
 Client One
-Dec 5, 2026, 08:56 AM
+Dec 8, 2026, 02:57 PM
 
 Hi! What time will the installer arrive on Monday?
 
 Admin Owner
-Dec 5, 2026, 08:56 AM
+Dec 8, 2026, 02:57 PM
 
 Tech One will arrive between 9 and 10am on Monday.
 
 Tech One
-Dec 5, 2026, 08:56 AM
+Dec 8, 2026, 02:57 PM
 
 On my way, ETA about 15 minutes.
 
@@ -304,12 +304,12 @@ Stair Runner Installation
 789 Pine Road, Springfield
 Pending
 Client Three · Tech One
-Dec 5, 2026, 08:56 AM
+Dec 8, 2026, 02:57 PM
 Living Room & Hallway Carpet Install
 123 Maple Street, Springfield
 In Progress
 Client One · Tech One
-Dec 5, 2026, 08:56 AM
+Dec 8, 2026, 02:57 PM
 ~~~
 
 ---
